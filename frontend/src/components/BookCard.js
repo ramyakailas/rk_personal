@@ -6,6 +6,7 @@ import { CheckCircle, Circle, User } from "lucide-react";
 
 export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
   const [currentBorrower, setCurrentBorrower] = useState(null);
+  const [showDetails, setShowDetails] = useState(false);
 
   useEffect(() => {
     fetchCurrentBorrower();
@@ -35,75 +36,134 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
   const addedByUser = users.find((u) => u.id === book.added_by);
 
   return (
-    <div className="book-card rounded-xl shadow-lg overflow-hidden" data-testid={`book-card-${book.id}`}>
-      {/* Book Cover */}
-      <div className="h-64 bg-gradient-to-br from-[#8b4513] to-[#cd853f] flex items-center justify-center p-4">
+    <div 
+      className="book-spine-card group cursor-pointer" 
+      data-testid={`book-card-${book.id}`}
+      onClick={() => setShowDetails(true)}
+    >
+      {/* Book Spine View */}
+      <div className="relative h-80 w-full rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 group-hover:scale-105 group-hover:shadow-2xl">
         {book.cover_image ? (
-          <img
-            src={book.cover_image}
-            alt={book.title}
-            className="h-full w-auto object-contain rounded shadow-lg"
-            data-testid={`book-cover-${book.id}`}
-          />
+          <div className="h-full w-full relative">
+            <img
+              src={book.cover_image}
+              alt={book.title}
+              className="h-full w-full object-cover"
+              data-testid={`book-cover-${book.id}`}
+            />
+            {/* Overlay with book info on hover */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <h3 className="text-white font-bold text-lg mb-1 line-clamp-2">{book.title}</h3>
+              <p className="text-white/90 text-sm">{book.author}</p>
+            </div>
+          </div>
         ) : (
-          <div className="text-white text-center">
-            <div className="text-6xl mb-2">📚</div>
-            <p className="text-sm font-semibold">No Cover</p>
+          <div className="h-full w-full bg-gradient-to-br from-[#8b4513] to-[#cd853f] flex flex-col items-center justify-center p-4 text-white">
+            <div className="text-6xl mb-3">📚</div>
+            <h3 className="font-bold text-center text-lg mb-1 line-clamp-2">{book.title}</h3>
+            <p className="text-sm text-center opacity-90">{book.author}</p>
           </div>
         )}
-      </div>
-
-      {/* Book Details */}
-      <div className="p-5">
-        <div className="mb-3">
-          <h3 className="font-bold text-lg text-gray-800 mb-1 line-clamp-2" data-testid={`book-title-${book.id}`}>
-            {book.title}
-          </h3>
-          <p className="text-sm text-gray-600" data-testid={`book-author-${book.id}`}>by {book.author}</p>
-        </div>
-
-        {book.description && (
-          <p className="text-sm text-gray-600 mb-3 line-clamp-3" data-testid={`book-description-${book.id}`}>
-            {book.description}
-          </p>
-        )}
-
-        {/* Badges */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          <span className="category-badge" data-testid={`book-category-${book.id}`}>{book.category}</span>
-          {book.is_read && <span className="read-badge" data-testid={`book-read-badge-${book.id}`}>Read</span>}
+        
+        {/* Status badges */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2">
+          {book.is_read && (
+            <span className="read-badge shadow-lg" data-testid={`book-read-badge-${book.id}`}>
+              ✓ Read
+            </span>
+          )}
           {currentBorrower && (
-            <span className="borrowed-badge" data-testid={`book-borrowed-badge-${book.id}`}>
-              Borrowed by {currentBorrower.borrowed_by_username}
+            <span className="borrowed-badge shadow-lg" data-testid={`book-borrowed-badge-${book.id}`}>
+              Borrowed
             </span>
           )}
         </div>
-
-        {/* Added by */}
-        <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
-          <User size={14} />
-          <span data-testid={`book-added-by-${book.id}`}>Added by {addedByUser?.username || "Unknown"}</span>
-        </div>
-
-        {/* Actions */}
-        <div className="flex gap-2">
-          <Button
-            data-testid={`toggle-read-status-${book.id}`}
-            onClick={toggleReadStatus}
-            className="flex-1 btn-secondary flex items-center justify-center gap-2 text-sm"
-          >
-            {book.is_read ? <CheckCircle size={16} /> : <Circle size={16} />}
-            {book.is_read ? "Unread" : "Mark Read"}
-          </Button>
-          <Button
-            data-testid={`borrow-button-${book.id}`}
-            onClick={() => onBorrowClick(book)}
-            className="flex-1 btn-primary text-sm"
-          >
-            Borrow
-          </Button>
+        
+        {/* Category badge at bottom */}
+        <div className="absolute bottom-3 left-3">
+          <span className="category-badge shadow-lg" data-testid={`book-category-${book.id}`}>
+            {book.category}
+          </span>
         </div>
       </div>
+
+      {/* Details Modal */}
+      {showDetails && (
+        <div className="modal-overlay" onClick={(e) => { e.stopPropagation(); setShowDetails(false); }}>
+          <div className="modal-content max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex gap-6">
+              {/* Book Cover */}
+              <div className="w-48 flex-shrink-0">
+                {book.cover_image ? (
+                  <img
+                    src={book.cover_image}
+                    alt={book.title}
+                    className="w-full rounded-lg shadow-2xl"
+                  />
+                ) : (
+                  <div className="w-full h-72 bg-gradient-to-br from-[#8b4513] to-[#cd853f] rounded-lg flex items-center justify-center text-white text-6xl">
+                    📚
+                  </div>
+                )}
+              </div>
+
+              {/* Book Info */}
+              <div className="flex-1">
+                <h2 className="text-3xl font-bold text-[#8b4513] mb-2" data-testid={`book-title-${book.id}`}>
+                  {book.title}
+                </h2>
+                <p className="text-xl text-gray-600 mb-4" data-testid={`book-author-${book.id}`}>
+                  by {book.author}
+                </p>
+
+                {book.description && (
+                  <p className="text-sm text-gray-600 mb-4" data-testid={`book-description-${book.id}`}>
+                    {book.description}
+                  </p>
+                )}
+
+                {/* Badges */}
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <span className="category-badge">{book.category}</span>
+                  {book.is_read && <span className="read-badge">Read</span>}
+                  {currentBorrower && (
+                    <span className="borrowed-badge">
+                      Borrowed by {currentBorrower.borrowed_by_username}
+                    </span>
+                  )}
+                </div>
+
+                {/* Added by */}
+                <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+                  <User size={16} />
+                  <span data-testid={`book-added-by-${book.id}`}>
+                    Added by {addedByUser?.username || "Unknown"}
+                  </span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex gap-3">
+                  <Button
+                    data-testid={`toggle-read-status-${book.id}`}
+                    onClick={(e) => { e.stopPropagation(); toggleReadStatus(); }}
+                    className="flex-1 btn-secondary flex items-center justify-center gap-2"
+                  >
+                    {book.is_read ? <CheckCircle size={18} /> : <Circle size={18} />}
+                    {book.is_read ? "Mark Unread" : "Mark as Read"}
+                  </Button>
+                  <Button
+                    data-testid={`borrow-button-${book.id}`}
+                    onClick={(e) => { e.stopPropagation(); setShowDetails(false); onBorrowClick(book); }}
+                    className="flex-1 btn-primary"
+                  >
+                    Manage Borrowing
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
