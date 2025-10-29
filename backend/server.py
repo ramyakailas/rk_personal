@@ -238,8 +238,14 @@ async def search_books(q: str, current_user: User = Depends(get_current_user)):
         try:
             response = await client.get(
                 "https://www.googleapis.com/books/v1/volumes",
-                params={"q": q, "maxResults": 10}
+                params={"q": q, "maxResults": 10},
+                timeout=10.0
             )
+            
+            if response.status_code != 200:
+                logger.warning(f"Google Books API returned status {response.status_code}")
+                return []
+            
             data = response.json()
             
             books = []
@@ -255,8 +261,12 @@ async def search_books(q: str, current_user: User = Depends(get_current_user)):
                 })
             
             return books
+        except httpx.TimeoutException:
+            logger.error("Google Books API timeout")
+            return []
         except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Error searching books: {str(e)}")
+            logger.error(f"Error searching books: {str(e)}")
+            return []
 
 @api_router.post("/books", response_model=Book)
 async def create_book(book_data: BookCreate, current_user: User = Depends(get_current_user)):
