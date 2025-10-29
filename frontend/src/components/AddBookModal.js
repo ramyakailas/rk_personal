@@ -103,8 +103,11 @@ export default function AddBookModal({ onClose, onSuccess }) {
 
         {/* Search */}
         <div className="mb-6">
-          <Label htmlFor="search" data-testid="search-label">Search Google Books</Label>
-          <div className="flex gap-2 mt-2">
+          <div className="flex items-center justify-between mb-2">
+            <Label htmlFor="search" data-testid="search-label">Search Google Books</Label>
+            <span className="text-xs text-gray-500">(or add manually below)</span>
+          </div>
+          <div className="flex gap-2">
             <Input
               id="search"
               data-testid="search-input"
@@ -124,6 +127,9 @@ export default function AddBookModal({ onClose, onSuccess }) {
               {searching ? "Searching..." : "Search"}
             </Button>
           </div>
+          <p className="text-xs text-gray-500 mt-2">
+            Note: Google Books search may be unavailable in some regions. You can always add books manually.
+          </p>
         </div>
 
         {/* Search Results */}
