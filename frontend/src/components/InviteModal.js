@@ -50,10 +50,15 @@ export default function InviteModal({ onClose }) {
     }
   };
 
-  const copyInviteLink = (token) => {
+  const copyInviteLink = async (token) => {
     const inviteLink = `${window.location.origin}/invite/${token}`;
-    navigator.clipboard.writeText(inviteLink);
-    toast.success("Invite link copied to clipboard!");
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      toast.success("Invite link copied to clipboard!");
+    } catch (error) {
+      // Fallback: show link in toast
+      toast.success(`Link: ${inviteLink}`, { duration: 10000 });
+    }
   };
 
   return (
