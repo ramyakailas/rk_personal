@@ -210,27 +210,31 @@ export default function Dashboard({ setIsAuthenticated }) {
         </div>
 
         {/* Book Grid */}
-        <div className="bookshelf-bg rounded-xl p-8">
+        <div className="bookshelf-container">
           {filteredBooks.length === 0 ? (
             <div className="text-center py-12" data-testid="no-books-message">
               <BookOpen size={64} className="mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold text-gray-700 mb-2">No books found</h3>
+              <h3 className="text-xl font-semibold text-gray-700 mb-2">Your bookshelf is empty</h3>
               <p className="text-gray-600 mb-4">Start building your library by adding books!</p>
               <Button onClick={() => setShowAddBook(true)} className="btn-primary">
                 Add Your First Book
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-testid="books-grid">
-              {filteredBooks.map((book) => (
-                <BookCard
-                  key={book.id}
-                  book={book}
-                  onRefresh={fetchBooks}
-                  onBorrowClick={handleBorrowClick}
-                  users={users}
-                />
-              ))}
+            <div data-testid="books-grid">
+              <div className="bookshelf-section">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 px-4">
+                  {filteredBooks.map((book) => (
+                    <BookCard
+                      key={book.id}
+                      book={book}
+                      onRefresh={fetchBooks}
+                      onBorrowClick={handleBorrowClick}
+                      users={users}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </div>
