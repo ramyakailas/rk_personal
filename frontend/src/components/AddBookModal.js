@@ -159,7 +159,7 @@ export default function AddBookModal({ onClose, onSuccess }) {
         {selectedBook && (
           <div className="mb-6 p-4 bg-gray-50 rounded-lg" data-testid="selected-book-preview">
             <h3 className="font-semibold mb-2">Selected Book:</h3>
-            <div className="flex gap-3">
+            <div className="flex gap-3 mb-4">
               {selectedBook.cover_image && (
                 <img
                   src={selectedBook.cover_image}
@@ -169,8 +169,24 @@ export default function AddBookModal({ onClose, onSuccess }) {
                 />
               )}
               <div className="flex-1">
-                <h4 className="font-semibold" data-testid="selected-book-title">{selectedBook.title}</h4>
-                <p className="text-sm text-gray-600" data-testid="selected-book-author">{selectedBook.author}</p>
+                <Label htmlFor="book-title" className="text-sm">Title</Label>
+                <Input
+                  id="book-title"
+                  data-testid="manual-book-title"
+                  className="input-field mt-1 mb-2"
+                  value={selectedBook.title}
+                  onChange={(e) => setSelectedBook({...selectedBook, title: e.target.value})}
+                  placeholder="Book title"
+                />
+                <Label htmlFor="book-author" className="text-sm">Author</Label>
+                <Input
+                  id="book-author"
+                  data-testid="manual-book-author"
+                  className="input-field mt-1"
+                  value={selectedBook.author}
+                  onChange={(e) => setSelectedBook({...selectedBook, author: e.target.value})}
+                  placeholder="Author name"
+                />
               </div>
             </div>
 
@@ -188,13 +204,32 @@ export default function AddBookModal({ onClose, onSuccess }) {
           </div>
         )}
 
-        {/* Add Button */}
+        {/* Add Button or Manual Entry Option */}
+        {!selectedBook && (
+          <div className="text-center">
+            <p className="text-gray-600 mb-3">Or</p>
+            <Button
+              data-testid="manual-entry-button"
+              onClick={() => setSelectedBook({
+                google_book_id: null,
+                title: "",
+                author: "",
+                description: "",
+                cover_image: "",
+              })}
+              className="btn-secondary"
+            >
+              Add Book Manually
+            </Button>
+          </div>
+        )}
+
         {selectedBook && (
           <Button
             data-testid="add-book-submit-button"
             onClick={handleAddBook}
             className="btn-primary w-full"
-            disabled={loading || !category}
+            disabled={loading || !category || !selectedBook.title || !selectedBook.author}
           >
             {loading ? "Adding..." : "Add to Library"}
           </Button>
