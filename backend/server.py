@@ -236,33 +236,37 @@ async def validate_invite(token: str):
 async def search_books(q: str, current_user: User = Depends(get_current_user)):
     async with httpx.AsyncClient() as client:
         try:
+            # Use Open Library API (no geographical restrictions)
             response = await client.get(
-                "https://www.googleapis.com/books/v1/volumes",
-                params={"q": q, "maxResults": 10},
+                "https://openlibrary.org/search.json",
+                params={"q": q, "limit": 10},
                 timeout=10.0
             )
             
             if response.status_code != 200:
-                logger.warning(f"Google Books API returned status {response.status_code}")
+                logger.warning(f"Open Library API returned status {response.status_code}")
                 return []
             
             data = response.json()
             
             books = []
-            for item in data.get("items", []):
-                volume_info = item.get("volumeInfo", {})
+            for doc in data.get("docs", []):
+                # Get cover image URL
+                cover_id = doc.get("cover_i")
+                thumbnail = f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg" if cover_id else ""
+                
                 books.append({
-                    "id": item.get("id"),
-                    "title": volume_info.get("title", "Unknown"),
-                    "authors": volume_info.get("authors", []),
-                    "description": volume_info.get("description", ""),
-                    "thumbnail": volume_info.get("imageLinks", {}).get("thumbnail", ""),
-                    "categories": volume_info.get("categories", [])
+                    "id": doc.get("key", "").replace("/works/", ""),
+                    "title": doc.get("title", "Unknown"),
+                    "authors": doc.get("author_name", []),
+                    "description": doc.get("first_sentence", [""])[0] if doc.get("first_sentence") else "",
+                    "thumbnail": thumbnail,
+                    "categories": doc.get("subject", [])[:3] if doc.get("subject") else []
                 })
             
             return books
         except httpx.TimeoutException:
-            logger.error("Google Books API timeout")
+            logger.error("Open Library API timeout")
             return []
         except Exception as e:
             logger.error(f"Error searching books: {str(e)}")
