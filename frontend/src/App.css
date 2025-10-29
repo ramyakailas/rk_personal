@@ -32,15 +32,36 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-.book-card {
-  background: linear-gradient(145deg, #ffffff 0%, #f8f6f0 100%);
-  border-left: 4px solid #8b4513;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+.book-spine-card {
+  background: transparent;
+  transition: all 0.3s ease;
+  position: relative;
 }
 
-.book-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(139, 69, 19, 0.15);
+.book-spine-card:hover {
+  z-index: 10;
+}
+
+.bookshelf-container {
+  position: relative;
+  padding: 40px 0;
+}
+
+.bookshelf-section {
+  position: relative;
+  margin-bottom: 60px;
+}
+
+.bookshelf-section::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: linear-gradient(180deg, #5c4033 0%, #3e2723 50%, #2d1f1a 100%);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 2px 0 rgba(255,255,255,0.1);
+  border-radius: 3px;
 }
 
 .shelf-divider {
