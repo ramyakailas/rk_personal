@@ -118,14 +118,16 @@ export default function InviteModal({ onClose }) {
                     </p>
                   </div>
                   {invite.status === "pending" && (
-                    <Button
-                      data-testid={`copy-invite-link-${invite.id}`}
-                      onClick={() => copyInviteLink(invite.token)}
-                      className="btn-secondary flex items-center gap-2 text-sm"
-                    >
-                      <Copy size={16} />
-                      Copy Link
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        data-testid={`copy-invite-link-${invite.id}`}
+                        onClick={() => copyInviteLink(invite.token)}
+                        className="btn-secondary flex items-center gap-2 text-sm"
+                      >
+                        <Copy size={16} />
+                        Copy Link
+                      </Button>
+                    </div>
                   )}
                 </div>
               ))}
