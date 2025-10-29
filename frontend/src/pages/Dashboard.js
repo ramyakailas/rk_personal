@@ -1,0 +1,247 @@
+import { useState, useEffect } from "react";
+import { api } from "@/App";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { BookOpen, Users, LogOut, Plus, Search } from "lucide-react";
+import BookCard from "@/components/BookCard";
+import AddBookModal from "@/components/AddBookModal";
+import InviteModal from "@/components/InviteModal";
+import BorrowModal from "@/components/BorrowModal";
+
+export default function Dashboard({ setIsAuthenticated }) {
+  const [user, setUser] = useState(null);
+  const [books, setBooks] = useState([]);
+  const [filteredBooks, setFilteredBooks] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showAddBook, setShowAddBook] = useState(false);
+  const [showInvite, setShowInvite] = useState(false);
+  const [showBorrow, setShowBorrow] = useState(false);
+  const [selectedBook, setSelectedBook] = useState(null);
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      setUser(JSON.parse(userData));
+    }
+    fetchBooks();
+    fetchCategories();
+    fetchUsers();
+  }, []);
+
+  useEffect(() => {
+    filterBooks();
+  }, [books, selectedCategory, searchTerm]);
+
+  const fetchBooks = async () => {
+    try {
+      const response = await api.get("/books");
+      setBooks(response.data);
+    } catch (error) {
+      toast.error("Failed to fetch books");
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await api.get("/books/categories");
+      setCategories(response.data);
+    } catch (error) {
+      console.error("Failed to fetch categories");
+    }
+  };
+
+  const fetchUsers = async () => {
+    try {
+      const response = await api.get("/users");
+      setUsers(response.data);
+    } catch (error) {
+      console.error("Failed to fetch users");
+    }
+  };
+
+  const filterBooks = () => {
+    let filtered = books;
+
+    if (selectedCategory !== "all") {
+      filtered = filtered.filter((book) => book.category === selectedCategory);
+    }
+
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (book) =>
+          book.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          book.author.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    setFilteredBooks(filtered);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setIsAuthenticated(false);
+    toast.success("Logged out successfully");
+  };
+
+  const handleBookAdded = () => {
+    fetchBooks();
+    fetchCategories();
+    setShowAddBook(false);
+  };
+
+  const handleBorrowClick = (book) => {
+    setSelectedBook(book);
+    setShowBorrow(true);
+  };
+
+  const handleBorrowUpdate = () => {
+    fetchBooks();
+    setShowBorrow(false);
+    setSelectedBook(null);
+  };
+
+  return (
+    <div className="min-h-screen" data-testid="dashboard-page">
+      {/* Header */}
+      <div className="dashboard-header">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <BookOpen size={32} />
+            <div>
+              <h1 className="text-3xl font-bold" data-testid="dashboard-title">BookShelf Buddy</h1>
+              <p className="text-sm opacity-90" data-testid="user-welcome">Welcome, {user?.username}!</p>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button
+              data-testid="add-book-button"
+              onClick={() => setShowAddBook(true)}
+              className="btn-secondary flex items-center gap-2"
+            >
+              <Plus size={18} />
+              Add Book
+            </Button>
+            {user?.role === "owner" && (
+              <Button
+                data-testid="invite-friends-button"
+                onClick={() => setShowInvite(true)}
+                className="btn-secondary flex items-center gap-2"
+              >
+                <Users size={18} />
+                Invite Friends
+              </Button>
+            )}
+            <Button
+              data-testid="logout-button"
+              onClick={handleLogout}
+              className="btn-secondary flex items-center gap-2"
+            >
+              <LogOut size={18} />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Search and Filters */}
+        <div className="glass-effect rounded-xl p-6 mb-8 fade-in">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+              <Input
+                data-testid="search-books-input"
+                placeholder="Search by title or author..."
+                className="input-field pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                data-testid="filter-all"
+                onClick={() => setSelectedCategory("all")}
+                className={`${
+                  selectedCategory === "all" ? "btn-primary" : "btn-secondary"
+                } transition-all`}
+              >
+                All Books
+              </Button>
+              {categories.map((category) => (
+                <Button
+                  key={category}
+                  data-testid={`filter-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`${
+                    selectedCategory === category ? "btn-primary" : "btn-secondary"
+                  } transition-all`}
+                >
+                  {category}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="glass-effect rounded-xl p-6 fade-in">
+            <h3 className="text-lg font-semibold text-gray-700 mb-2">Total Books</h3>
+            <p className="text-4xl font-bold text-[#8b4513]" data-testid="total-books-count">{books.length}</p>
+          </div>
+          <div className="glass-effect rounded-xl p-6 fade-in">
+            <h3 className="text-lg font-semibold text-gray-700 mb-2">Books Read</h3>
+            <p className="text-4xl font-bold text-[#2e7d32]" data-testid="read-books-count">
+              {books.filter((b) => b.is_read).length}
+            </p>
+          </div>
+          <div className="glass-effect rounded-xl p-6 fade-in">
+            <h3 className="text-lg font-semibold text-gray-700 mb-2">Friends</h3>
+            <p className="text-4xl font-bold text-[#1976d2]" data-testid="friends-count">
+              {users.filter((u) => u.role === "friend").length}
+            </p>
+          </div>
+        </div>
+
+        {/* Book Grid */}
+        <div className="bookshelf-bg rounded-xl p-8">
+          {filteredBooks.length === 0 ? (
+            <div className="text-center py-12" data-testid="no-books-message">
+              <BookOpen size={64} className="mx-auto text-gray-400 mb-4" />
+              <h3 className="text-xl font-semibold text-gray-700 mb-2">No books found</h3>
+              <p className="text-gray-600 mb-4">Start building your library by adding books!</p>
+              <Button onClick={() => setShowAddBook(true)} className="btn-primary">
+                Add Your First Book
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" data-testid="books-grid">
+              {filteredBooks.map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  onRefresh={fetchBooks}
+                  onBorrowClick={handleBorrowClick}
+                  users={users}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Modals */}
+      {showAddBook && <AddBookModal onClose={() => setShowAddBook(false)} onSuccess={handleBookAdded} />}
+      {showInvite && <InviteModal onClose={() => setShowInvite(false)} />}
+      {showBorrow && selectedBook && (
+        <BorrowModal book={selectedBook} onClose={() => setShowBorrow(false)} onSuccess={handleBorrowUpdate} />
+      )}
+    </div>
+  );
+}
