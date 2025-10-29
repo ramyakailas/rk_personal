@@ -60,8 +60,13 @@ export default function AddBookModal({ onClose, onSuccess }) {
   };
 
   const handleAddBook = async () => {
-    if (!selectedBook || !category) {
-      toast.error("Please select a book and enter a category");
+    if (!category) {
+      toast.error("Please enter a category");
+      return;
+    }
+
+    if (!selectedBook.title || !selectedBook.author) {
+      toast.error("Please enter book title and author");
       return;
     }
 
