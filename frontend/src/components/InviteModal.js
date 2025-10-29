@@ -32,10 +32,15 @@ export default function InviteModal({ onClose }) {
       const response = await api.post("/invites", { email });
       const inviteLink = `${window.location.origin}/invite/${response.data.token}`;
       
-      // Copy to clipboard
-      navigator.clipboard.writeText(inviteLink);
+      // Try to copy to clipboard
+      try {
+        await navigator.clipboard.writeText(inviteLink);
+        toast.success("Invitation created! Link copied to clipboard.");
+      } catch (clipboardError) {
+        // Fallback if clipboard fails
+        toast.success(`Invitation created! Link: ${inviteLink}`);
+      }
       
-      toast.success("Invitation created! Link copied to clipboard.");
       setEmail("");
       fetchInvites();
     } catch (error) {
