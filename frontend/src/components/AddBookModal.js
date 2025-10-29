@@ -22,10 +22,26 @@ export default function AddBookModal({ onClose, onSuccess }) {
       const response = await api.get(`/books/search?q=${encodeURIComponent(searchQuery)}`);
       setSearchResults(response.data);
       if (response.data.length === 0) {
-        toast.info("No books found. Try a different search.");
+        toast.info("No books found. You can add manually below.");
+        // Enable manual entry
+        setSelectedBook({
+          google_book_id: null,
+          title: "",
+          author: "",
+          description: "",
+          cover_image: "",
+        });
       }
     } catch (error) {
-      toast.error("Failed to search books");
+      toast.error("Search unavailable. Please add book manually.");
+      // Enable manual entry on error
+      setSelectedBook({
+        google_book_id: null,
+        title: "",
+        author: "",
+        description: "",
+        cover_image: "",
+      });
     } finally {
       setSearching(false);
     }
