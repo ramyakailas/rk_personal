@@ -7,6 +7,7 @@ import { CheckCircle, Circle, User, Trash2 } from "lucide-react";
 export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
   const [currentBorrower, setCurrentBorrower] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     fetchCurrentBorrower();
