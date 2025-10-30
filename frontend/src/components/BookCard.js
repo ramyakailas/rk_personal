@@ -115,13 +115,11 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
           {/* Quick read toggle */}
           <button
             onClick={(e) => { e.stopPropagation(); toggleReadStatus(); }}
-            className={`${
-              book.is_read ? 'read-badge' : 'bg-gray-600 text-white px-3 py-1 rounded-full text-xs font-medium'
-            } shadow-lg cursor-pointer hover:scale-110 transition-transform`}
+            className={`${statusBadge.className} px-3 py-1 rounded-full text-xs font-medium shadow-lg cursor-pointer hover:scale-110 transition-transform`}
             data-testid={`quick-toggle-read-${book.id}`}
-            title={book.is_read ? "Mark as unread" : "Mark as read"}
+            title={statusBadge.title}
           >
-            {book.is_read ? "✓ Read" : "○ Unread"}
+            {statusBadge.label}
           </button>
           {currentBorrower && (
             <span className="borrowed-badge shadow-lg" data-testid={`book-borrowed-badge-${book.id}`}>
