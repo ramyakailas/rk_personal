@@ -505,6 +505,24 @@ async def get_current_borrower(book_id: str, current_user: User = Depends(get_cu
     
     return BorrowRecord(**record)
 
+@api_router.delete("/books/{book_id}")
+async def delete_book(book_id: str, current_user: User = Depends(get_current_user)):
+    # Check if book exists
+    book = await db.books.find_one({"id": book_id})
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    
+    # Delete the book
+    result = await db.books.delete_one({"id": book_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Book not found")
+    
+    # Also delete all borrow records for this book
+    await db.borrow_records.delete_many({"book_id": book_id})
+    
+    return {"message": "Book deleted successfully"}
+
 # User endpoints
 @api_router.get("/users", response_model=List[User])
 async def get_users(current_user: User = Depends(get_current_user)):
