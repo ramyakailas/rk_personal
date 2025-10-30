@@ -125,14 +125,13 @@ export default function Dashboard({ setIsAuthenticated }) {
     e.stopPropagation();
     
     try {
-      // Use category from search result if available, otherwise use default
+      // Use category from search result if available, otherwise leave empty for later
       let category = "";
       
       if (book.categories && book.categories.length > 0) {
         category = book.categories[0]; // Use first category from search
       } else {
-        // Use default category "General" or prompt user
-        category = "General"; // Default category when none is provided
+        category = "Uncategorized"; // Default placeholder - can be changed later
       }
       
       toast.info("Adding book...");
@@ -143,10 +142,10 @@ export default function Dashboard({ setIsAuthenticated }) {
         author: book.authors.join(", "),
         description: book.description,
         cover_image: book.thumbnail,
-        category: category.trim()
+        category: category
       });
       
-      toast.success(`Book added to your library! Category: ${category}`);
+      toast.success("Book added! You can set the category later by clicking the book.");
       
       // Reset everything
       setSearchTerm("");
