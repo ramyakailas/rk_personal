@@ -20,6 +20,7 @@ export default function Dashboard({ setIsAuthenticated }) {
   const [showAddBook, setShowAddBook] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
   const [showBorrow, setShowBorrow] = useState(false);
+  const [showFriends, setShowFriends] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
   const [users, setUsers] = useState([]);
 
