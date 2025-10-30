@@ -10,6 +10,12 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
   const [currentBorrower, setCurrentBorrower] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    title: book.title,
+    author: book.author,
+    category: book.category
+  });
 
   useEffect(() => {
     fetchCurrentBorrower();
