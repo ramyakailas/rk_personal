@@ -65,7 +65,8 @@ class Book(BaseModel):
     description: Optional[str] = None
     cover_image: Optional[str] = None
     category: str
-    is_read: bool = False
+    reading_status: str = "unread"  # "unread", "reading", "read"
+    is_read: bool = False  # Keep for backward compatibility
     added_by: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
