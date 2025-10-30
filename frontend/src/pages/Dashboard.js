@@ -277,7 +277,6 @@ export default function Dashboard({ setIsAuthenticated }) {
                           className="flex gap-3 p-3 mb-2 hover:bg-amber-50 rounded-lg cursor-pointer border border-gray-200 hover:border-[#8b4513] transition-all hover:shadow-md"
                           onClick={() => {
                             handleQuickAddBook(book);
-                            setShowQuickAdd(false);
                           }}
                           data-testid={`quick-add-result-${book.id}`}
                         >
