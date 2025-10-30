@@ -121,11 +121,18 @@ export default function Dashboard({ setIsAuthenticated }) {
     }
   };
 
-  const handleQuickAddBook = async (book) => {
+  const handleQuickAddBook = async (book, e) => {
+    e.stopPropagation();
+    
     try {
-      // Prompt for category
-      const category = prompt("Enter a category for this book (e.g., Fiction, Science, Biography):");
-      if (!category) return;
+      // Use a better category input method
+      const category = window.prompt("Enter a category for this book (e.g., Fiction, Science, Biography):");
+      if (!category || !category.trim()) {
+        toast.info("Book not added - category is required");
+        return;
+      }
+      
+      toast.info("Adding book...");
       
       await api.post("/books", {
         google_book_id: book.id,
@@ -147,7 +154,8 @@ export default function Dashboard({ setIsAuthenticated }) {
       await fetchBooks();
       await fetchCategories();
     } catch (error) {
-      toast.error("Failed to add book");
+      console.error("Error adding book:", error);
+      toast.error(error.response?.data?.detail || "Failed to add book");
     }
   };
 
