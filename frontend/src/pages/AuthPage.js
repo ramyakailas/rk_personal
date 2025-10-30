@@ -109,6 +109,18 @@ export default function AuthPage({ setIsAuthenticated }) {
           >
             {isLogin ? "Need an account? Register" : "Already have an account? Login"}
           </button>
+          
+          {isLogin && (
+            <div className="mt-3">
+              <button
+                data-testid="forgot-password-link"
+                onClick={() => navigate("/forgot-password")}
+                className="text-gray-600 hover:text-[#8b4513] hover:underline text-sm"
+              >
+                Forgot your password?
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
