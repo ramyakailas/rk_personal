@@ -217,7 +217,7 @@ export default function Dashboard({ setIsAuthenticated }) {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Search and Filters */}
-        <div className="glass-effect rounded-xl p-6 mb-8 fade-in">
+        <div className="glass-effect rounded-xl p-6 mb-8 fade-in" style={{ marginBottom: showQuickAdd ? '400px' : '2rem' }}>
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 relative">
               <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none z-20">
@@ -241,8 +241,9 @@ export default function Dashboard({ setIsAuthenticated }) {
                       setQuickAddResults([]);
                       setSearchTerm("");
                     }}
-                    className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+                    className="absolute top-2 right-2 text-gray-400 hover:text-gray-600 text-xl font-bold w-6 h-6 flex items-center justify-center"
                     aria-label="Close"
+                    data-testid="close-quick-add"
                   >
                     ✕
                   </button>
