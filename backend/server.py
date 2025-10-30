@@ -304,9 +304,18 @@ async def get_categories(current_user: User = Depends(get_current_user)):
 
 @api_router.patch("/books/{book_id}/read-status")
 async def update_read_status(book_id: str, status_data: BookReadStatus, current_user: User = Depends(get_current_user)):
+    # Validate status
+    valid_statuses = ["unread", "reading", "read"]
+    if status_data.reading_status not in valid_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {valid_statuses}")
+    
+    # Update both reading_status and is_read for backward compatibility
     result = await db.books.update_one(
         {"id": book_id},
-        {"$set": {"is_read": status_data.is_read}}
+        {"$set": {
+            "reading_status": status_data.reading_status,
+            "is_read": status_data.reading_status == "read"
+        }}
     )
     
     if result.matched_count == 0:
