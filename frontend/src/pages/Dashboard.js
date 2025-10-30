@@ -8,6 +8,7 @@ import BookCard from "@/components/BookCard";
 import AddBookModal from "@/components/AddBookModal";
 import InviteModal from "@/components/InviteModal";
 import BorrowModal from "@/components/BorrowModal";
+import FriendsModal from "@/components/FriendsModal";
 
 export default function Dashboard({ setIsAuthenticated }) {
   const [user, setUser] = useState(null);
