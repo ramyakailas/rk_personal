@@ -89,6 +89,34 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 500;
 }
 
+.reading-badge {
+  background: linear-gradient(135deg, #f57c00 0%, #ffa726 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.unread-badge {
+  background: linear-gradient(135deg, #616161 0%, #757575 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
 .borrowed-badge {
   background: linear-gradient(135deg, #d32f2f 0%, #ef5350 100%);
   color: white;
