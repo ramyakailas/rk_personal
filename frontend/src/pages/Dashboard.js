@@ -137,11 +137,15 @@ export default function Dashboard({ setIsAuthenticated }) {
       });
       
       toast.success("Book added to your library!");
+      
+      // Reset everything
       setSearchTerm("");
       setShowQuickAdd(false);
       setQuickAddResults([]);
-      fetchBooks();
-      fetchCategories();
+      
+      // Refresh books
+      await fetchBooks();
+      await fetchCategories();
     } catch (error) {
       toast.error("Failed to add book");
     }
