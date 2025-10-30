@@ -97,6 +97,18 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
     }
   };
 
+  const handleUpdateBook = async () => {
+    try {
+      await api.patch(`/books/${book.id}`, editData);
+      toast.success("Book updated successfully!");
+      setIsEditing(false);
+      setShowDetails(false);
+      onRefresh();
+    } catch (error) {
+      toast.error("Failed to update book");
+    }
+  };
+
   const statusBadge = getStatusBadge();
 
   const addedByUser = users.find((u) => u.id === book.added_by);
