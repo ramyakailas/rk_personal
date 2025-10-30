@@ -212,12 +212,52 @@ export default function Dashboard({ setIsAuthenticated }) {
               </div>
               <Input
                 data-testid="search-books-input"
-                placeholder="Search by title or author..."
+                placeholder="Search your library or find new books to add..."
                 className="w-full pl-12 pr-4 py-2 border-2 border-[#d4c5a9] rounded-lg focus:outline-none focus:border-[#8b4513] focus:ring-2 focus:ring-[#8b4513]/20 transition-all"
                 style={{ paddingLeft: '2.75rem' }}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
+              
+              {/* Quick Add Dropdown */}
+              {showQuickAdd && (
+                <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-2xl border-2 border-[#8b4513] p-4 z-30">
+                  <div className="mb-3">
+                    <p className="text-sm text-gray-600 mb-2">
+                      No books found in your library. Search online?
+                    </p>
+                    <Button
+                      onClick={searchOnlineBooks}
+                      className="btn-primary w-full"
+                      disabled={searchingBooks}
+                    >
+                      {searchingBooks ? "Searching..." : "Search Open Library"}
+                    </Button>
+                  </div>
+                  
+                  {quickAddResults.length > 0 && (
+                    <div className="border-t pt-3 max-h-96 overflow-y-auto">
+                      <p className="text-sm font-semibold text-gray-700 mb-2">Search Results:</p>
+                      {quickAddResults.map((book) => (
+                        <div
+                          key={book.id}
+                          className="flex gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer border-b last:border-b-0"
+                          onClick={() => handleQuickAddBook(book)}
+                        >
+                          {book.thumbnail && (
+                            <img src={book.thumbnail} alt={book.title} className="w-12 h-16 object-cover rounded" />
+                          )}
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-sm">{book.title}</h4>
+                            <p className="text-xs text-gray-600">{book.authors.join(", ")}</p>
+                            <p className="text-xs text-[#8b4513] mt-1">Click to add to library</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
             <div className="flex gap-2 flex-wrap">
               <Button
