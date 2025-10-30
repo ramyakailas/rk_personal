@@ -125,11 +125,17 @@ export default function Dashboard({ setIsAuthenticated }) {
     e.stopPropagation();
     
     try {
-      // Use a better category input method
-      const category = window.prompt("Enter a category for this book (e.g., Fiction, Science, Biography):");
-      if (!category || !category.trim()) {
-        toast.info("Book not added - category is required");
-        return;
+      // Use category from search result if available, otherwise prompt
+      let category = "";
+      
+      if (book.categories && book.categories.length > 0) {
+        category = book.categories[0]; // Use first category from search
+      } else {
+        category = window.prompt("Enter a category for this book (e.g., Fiction, Science, Biography):");
+        if (!category || !category.trim()) {
+          toast.info("Book not added - category is required");
+          return;
+        }
       }
       
       toast.info("Adding book...");
