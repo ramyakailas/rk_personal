@@ -225,6 +225,42 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
                     Manage Borrowing
                   </Button>
                 </div>
+
+                {/* Delete Button */}
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  {!showDeleteConfirm ? (
+                    <Button
+                      data-testid={`delete-book-button-${book.id}`}
+                      onClick={(e) => { e.stopPropagation(); setShowDeleteConfirm(true); }}
+                      className="w-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center gap-2"
+                    >
+                      <Trash2 size={18} />
+                      Delete Book
+                    </Button>
+                  ) : (
+                    <div className="space-y-2">
+                      <p className="text-sm text-red-600 font-medium text-center">
+                        Are you sure? This will permanently delete this book and all lending records.
+                      </p>
+                      <div className="flex gap-2">
+                        <Button
+                          data-testid={`confirm-delete-${book.id}`}
+                          onClick={(e) => { e.stopPropagation(); handleDeleteBook(); }}
+                          className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                        >
+                          Yes, Delete
+                        </Button>
+                        <Button
+                          data-testid={`cancel-delete-${book.id}`}
+                          onClick={(e) => { e.stopPropagation(); setShowDeleteConfirm(false); }}
+                          className="flex-1 btn-secondary"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
