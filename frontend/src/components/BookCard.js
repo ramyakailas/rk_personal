@@ -23,15 +23,60 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
 
   const toggleReadStatus = async () => {
     try {
+      // Cycle through: unread -> reading -> read -> unread
+      const currentStatus = book.reading_status || (book.is_read ? "read" : "unread");
+      let nextStatus;
+      
+      if (currentStatus === "unread") {
+        nextStatus = "reading";
+      } else if (currentStatus === "reading") {
+        nextStatus = "read";
+      } else {
+        nextStatus = "unread";
+      }
+      
       await api.patch(`/books/${book.id}/read-status`, {
-        is_read: !book.is_read,
+        reading_status: nextStatus,
       });
-      toast.success(book.is_read ? "Marked as unread" : "Marked as read!");
+      
+      const statusMessages = {
+        unread: "Marked as unread",
+        reading: "Started reading! 📖",
+        read: "Marked as read! ✓"
+      };
+      
+      toast.success(statusMessages[nextStatus]);
       onRefresh();
     } catch (error) {
       toast.error("Failed to update status");
     }
   };
+
+  const getStatusBadge = () => {
+    const status = book.reading_status || (book.is_read ? "read" : "unread");
+    
+    const statusConfig = {
+      unread: {
+        label: "○ Unread",
+        className: "bg-gray-600 text-white",
+        title: "Mark as reading"
+      },
+      reading: {
+        label: "◐ Reading",
+        className: "bg-gradient-to-r from-orange-500 to-yellow-500 text-white",
+        title: "Mark as read"
+      },
+      read: {
+        label: "✓ Read",
+        className: "bg-gradient-to-r from-green-600 to-green-500 text-white",
+        title: "Mark as unread"
+      }
+    };
+    
+    return statusConfig[status] || statusConfig.unread;
+  };
+
+  const statusBadge = getStatusBadge();
 
   const addedByUser = users.find((u) => u.id === book.added_by);
 
