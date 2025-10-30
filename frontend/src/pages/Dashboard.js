@@ -84,6 +84,54 @@ export default function Dashboard({ setIsAuthenticated }) {
     }
 
     setFilteredBooks(filtered);
+    
+    // If no results in library and search term exists, show option to search online
+    if (filtered.length === 0 && searchTerm.trim().length > 2) {
+      setShowQuickAdd(true);
+    } else {
+      setShowQuickAdd(false);
+      setQuickAddResults([]);
+    }
+  };
+
+  const searchOnlineBooks = async () => {
+    if (!searchTerm.trim()) return;
+    
+    setSearchingBooks(true);
+    try {
+      const response = await api.get(`/books/search?q=${encodeURIComponent(searchTerm)}`);
+      setQuickAddResults(response.data);
+    } catch (error) {
+      toast.error("Failed to search books");
+    } finally {
+      setSearchingBooks(false);
+    }
+  };
+
+  const handleQuickAddBook = async (book) => {
+    try {
+      // Prompt for category
+      const category = prompt("Enter a category for this book (e.g., Fiction, Science, Biography):");
+      if (!category) return;
+      
+      await api.post("/books", {
+        google_book_id: book.id,
+        title: book.title,
+        author: book.authors.join(", "),
+        description: book.description,
+        cover_image: book.thumbnail,
+        category: category.trim()
+      });
+      
+      toast.success("Book added to your library!");
+      setSearchTerm("");
+      setShowQuickAdd(false);
+      setQuickAddResults([]);
+      fetchBooks();
+      fetchCategories();
+    } catch (error) {
+      toast.error("Failed to add book");
+    }
   };
 
   const handleLogout = () => {
