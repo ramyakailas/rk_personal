@@ -523,6 +523,36 @@ async def delete_book(book_id: str, current_user: User = Depends(get_current_use
     
     return {"message": "Book deleted successfully"}
 
+@api_router.patch("/books/{book_id}")
+async def update_book(book_id: str, book_data: dict, current_user: User = Depends(get_current_user)):
+    # Check if book exists
+    book = await db.books.find_one({"id": book_id})
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    
+    # Update allowed fields
+    update_data = {}
+    if "category" in book_data and book_data["category"]:
+        update_data["category"] = book_data["category"]
+    if "title" in book_data and book_data["title"]:
+        update_data["title"] = book_data["title"]
+    if "author" in book_data and book_data["author"]:
+        update_data["author"] = book_data["author"]
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No valid fields to update")
+    
+    result = await db.books.update_one(
+        {"id": book_id},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Book not found")
+    
+    updated_book = await db.books.find_one({"id": book_id}, {"_id": 0})
+    return Book(**updated_book)
+
 # User endpoints
 @api_router.get("/users", response_model=List[User])
 async def get_users(current_user: User = Depends(get_current_user)):
