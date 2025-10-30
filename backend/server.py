@@ -328,6 +328,31 @@ async def update_read_status(book_id: str, status_data: BookReadStatus, current_
     book = await db.books.find_one({"id": book_id}, {"_id": 0})
     return Book(**book)
 
+@api_router.post("/books/borrow-manual", response_model=BorrowRecord)
+async def borrow_book_manual(borrow_data: BorrowManual, current_user: User = Depends(get_current_user)):
+    # Check if book exists
+    book = await db.books.find_one({"id": borrow_data.book_id})
+    if not book:
+        raise HTTPException(status_code=404, detail="Book not found")
+    
+    # Check if already borrowed and not returned
+    existing = await db.borrow_records.find_one({
+        "book_id": borrow_data.book_id,
+        "status": "borrowed"
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Book is already borrowed")
+    
+    record = BorrowRecord(
+        book_id=borrow_data.book_id,
+        borrowed_by_user_id="manual",
+        borrowed_by_username=borrow_data.borrower_name,
+        status="borrowed"
+    )
+    
+    await db.borrow_records.insert_one(record.model_dump())
+    return record
+
 @api_router.post("/books/{book_id}/borrow", response_model=BorrowRecord)
 async def borrow_book(book_id: str, current_user: User = Depends(get_current_user)):
     # Check if book exists
