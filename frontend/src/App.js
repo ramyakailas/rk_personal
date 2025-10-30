@@ -85,6 +85,8 @@ function App() {
             }
           />
           <Route path="/invite/:token" element={<AcceptInvite setIsAuthenticated={setIsAuthenticated} />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
         </Routes>
       </BrowserRouter>
       <Toaster position="top-center" richColors />
