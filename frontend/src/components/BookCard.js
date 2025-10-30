@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { api } from "@/App";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Circle, User } from "lucide-react";
+import { CheckCircle, Circle, User, Trash2 } from "lucide-react";
 
 export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
   const [currentBorrower, setCurrentBorrower] = useState(null);
