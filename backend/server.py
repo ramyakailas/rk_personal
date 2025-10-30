@@ -79,7 +79,7 @@ class BookCreate(BaseModel):
     category: str
 
 class BookReadStatus(BaseModel):
-    is_read: bool
+    reading_status: str  # "unread", "reading", "read"
 
 class BorrowRecord(BaseModel):
     model_config = ConfigDict(extra="ignore")
