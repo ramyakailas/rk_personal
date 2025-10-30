@@ -280,27 +280,26 @@ export default function Dashboard({ setIsAuthenticated }) {
                         <span>Found {quickAddResults.length} books - Click to add:</span>
                       </p>
                       {quickAddResults.map((book) => (
-                        <div
+                        <button
                           key={book.id}
-                          className="flex gap-3 p-3 mb-2 hover:bg-amber-50 rounded-lg cursor-pointer border border-gray-200 hover:border-[#8b4513] transition-all hover:shadow-md"
-                          onClick={() => {
-                            handleQuickAddBook(book);
-                          }}
+                          type="button"
+                          className="w-full flex gap-3 p-3 mb-2 hover:bg-amber-50 rounded-lg cursor-pointer border border-gray-200 hover:border-[#8b4513] transition-all hover:shadow-md text-left"
+                          onClick={(e) => handleQuickAddBook(book, e)}
                           data-testid={`quick-add-result-${book.id}`}
                         >
                           {book.thumbnail ? (
-                            <img src={book.thumbnail} alt={book.title} className="w-12 h-16 object-cover rounded shadow" />
+                            <img src={book.thumbnail} alt={book.title} className="w-12 h-16 object-cover rounded shadow flex-shrink-0" />
                           ) : (
-                            <div className="w-12 h-16 bg-gradient-to-br from-[#8b4513] to-[#cd853f] rounded flex items-center justify-center text-white text-xs">
+                            <div className="w-12 h-16 bg-gradient-to-br from-[#8b4513] to-[#cd853f] rounded flex items-center justify-center text-white text-xs flex-shrink-0">
                               📚
                             </div>
                           )}
-                          <div className="flex-1">
+                          <div className="flex-1 min-w-0">
                             <h4 className="font-semibold text-sm text-gray-800 line-clamp-2">{book.title}</h4>
                             <p className="text-xs text-gray-600 mt-1">{book.authors.join(", ")}</p>
                             <p className="text-xs text-[#8b4513] font-medium mt-2">✚ Click to add</p>
                           </div>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   )}
