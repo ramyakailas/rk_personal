@@ -98,8 +98,8 @@ export default function Dashboard({ setIsAuthenticated }) {
 
     setFilteredBooks(filtered);
     
-    // If no results in library and search term exists, show option to search online
-    if (filtered.length === 0 && searchTerm.trim().length > 2) {
+    // If no results in library and search term exists (at least 3 chars), show option to search online
+    if (filtered.length === 0 && searchTerm.trim().length >= 3) {
       setShowQuickAdd(true);
     } else {
       setShowQuickAdd(false);
