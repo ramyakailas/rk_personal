@@ -200,14 +200,24 @@ export default function Dashboard({ setIsAuthenticated }) {
           <div className="glass-effect rounded-xl p-6 fade-in">
             <h3 className="text-lg font-semibold text-gray-700 mb-2">Books Read</h3>
             <p className="text-4xl font-bold text-[#2e7d32]" data-testid="read-books-count">
-              {books.filter((b) => b.is_read).length}
+              {books.filter((b) => b.is_read || b.reading_status === "read").length}
             </p>
           </div>
-          <div className="glass-effect rounded-xl p-6 fade-in">
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">Friends</h3>
-            <p className="text-4xl font-bold text-[#1976d2]" data-testid="friends-count">
-              {users.filter((u) => u.role === "friend").length}
-            </p>
+          <div 
+            className="glass-effect rounded-xl p-6 fade-in cursor-pointer hover:shadow-lg transition-shadow"
+            onClick={() => setShowFriends(true)}
+            data-testid="friends-card"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-700 mb-2">Friends</h3>
+                <p className="text-4xl font-bold text-[#1976d2]" data-testid="friends-count">
+                  {users.filter((u) => u.role === "friend").length}
+                </p>
+              </div>
+              <Users size={32} className="text-[#1976d2] opacity-50" />
+            </div>
+            <p className="text-xs text-gray-500 mt-2">Click to view all friends</p>
           </div>
         </div>
 
