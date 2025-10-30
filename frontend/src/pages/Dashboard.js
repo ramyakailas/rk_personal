@@ -41,6 +41,19 @@ export default function Dashboard({ setIsAuthenticated }) {
     filterBooks();
   }, [books, selectedCategory, searchTerm]);
 
+  useEffect(() => {
+    // Close quick add dropdown when clicking outside
+    const handleClickOutside = (e) => {
+      if (showQuickAdd && !e.target.closest('.quick-add-dropdown') && !e.target.closest('[data-testid="search-books-input"]')) {
+        setShowQuickAdd(false);
+        setQuickAddResults([]);
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [showQuickAdd]);
+
   const fetchBooks = async () => {
     try {
       const response = await api.get("/books");
