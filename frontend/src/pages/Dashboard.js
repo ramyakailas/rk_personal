@@ -125,17 +125,14 @@ export default function Dashboard({ setIsAuthenticated }) {
     e.stopPropagation();
     
     try {
-      // Use category from search result if available, otherwise prompt
+      // Use category from search result if available, otherwise use default
       let category = "";
       
       if (book.categories && book.categories.length > 0) {
         category = book.categories[0]; // Use first category from search
       } else {
-        category = window.prompt("Enter a category for this book (e.g., Fiction, Science, Biography):");
-        if (!category || !category.trim()) {
-          toast.info("Book not added - category is required");
-          return;
-        }
+        // Use default category "General" or prompt user
+        category = "General"; // Default category when none is provided
       }
       
       toast.info("Adding book...");
@@ -149,7 +146,7 @@ export default function Dashboard({ setIsAuthenticated }) {
         category: category.trim()
       });
       
-      toast.success("Book added to your library!");
+      toast.success(`Book added to your library! Category: ${category}`);
       
       // Reset everything
       setSearchTerm("");
