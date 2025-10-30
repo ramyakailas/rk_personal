@@ -191,12 +191,68 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
 
               {/* Book Info */}
               <div className="flex-1">
-                <h2 className="text-3xl font-bold text-[#8b4513] mb-2" data-testid={`book-title-${book.id}`}>
-                  {book.title}
-                </h2>
-                <p className="text-xl text-gray-600 mb-4" data-testid={`book-author-${book.id}`}>
-                  by {book.author}
-                </p>
+                {!isEditing ? (
+                  <>
+                    <div className="flex items-start justify-between mb-2">
+                      <h2 className="text-3xl font-bold text-[#8b4513]" data-testid={`book-title-${book.id}`}>
+                        {book.title}
+                      </h2>
+                      <Button
+                        onClick={(e) => { e.stopPropagation(); setIsEditing(true); }}
+                        className="btn-secondary flex items-center gap-2 text-sm"
+                        data-testid={`edit-book-${book.id}`}
+                      >
+                        <Edit2 size={16} />
+                        Edit
+                      </Button>
+                    </div>
+                    <p className="text-xl text-gray-600 mb-4" data-testid={`book-author-${book.id}`}>
+                      by {book.author}
+                    </p>
+                  </>
+                ) : (
+                  <div className="space-y-4 mb-4">
+                    <div>
+                      <Label>Title</Label>
+                      <Input
+                        value={editData.title}
+                        onChange={(e) => setEditData({...editData, title: e.target.value})}
+                        className="input-field mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label>Author</Label>
+                      <Input
+                        value={editData.author}
+                        onChange={(e) => setEditData({...editData, author: e.target.value})}
+                        className="input-field mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label>Category</Label>
+                      <Input
+                        value={editData.category}
+                        onChange={(e) => setEditData({...editData, category: e.target.value})}
+                        className="input-field mt-1"
+                        placeholder="e.g., Fiction, Science, Biography"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={(e) => { e.stopPropagation(); handleUpdateBook(); }}
+                        className="btn-primary"
+                      >
+                        Save Changes
+                      </Button>
+                      <Button
+                        onClick={(e) => { e.stopPropagation(); setIsEditing(false); setEditData({title: book.title, author: book.author, category: book.category}); }}
+                        className="btn-secondary"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 {book.description && (
                   <p className="text-sm text-gray-600 mb-4" data-testid={`book-description-${book.id}`}>
