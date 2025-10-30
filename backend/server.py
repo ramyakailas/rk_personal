@@ -94,6 +94,10 @@ class BorrowRecord(BaseModel):
 class BorrowCreate(BaseModel):
     book_id: str
 
+class BorrowManual(BaseModel):
+    book_id: str
+    borrower_name: str
+
 class Invitation(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
