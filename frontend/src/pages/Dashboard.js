@@ -221,7 +221,7 @@ export default function Dashboard({ setIsAuthenticated }) {
               
               {/* Quick Add Dropdown */}
               {showQuickAdd && (
-                <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-2xl border-2 border-[#8b4513] p-4 z-30">
+                <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-2xl border-2 border-[#8b4513] p-4 z-50">
                   <div className="mb-3">
                     <p className="text-sm text-gray-600 mb-2">
                       No books found in your library. Search online?
@@ -230,6 +230,7 @@ export default function Dashboard({ setIsAuthenticated }) {
                       onClick={searchOnlineBooks}
                       className="btn-primary w-full"
                       disabled={searchingBooks}
+                      data-testid="search-online-button"
                     >
                       {searchingBooks ? "Searching..." : "Search Open Library"}
                     </Button>
@@ -237,20 +238,21 @@ export default function Dashboard({ setIsAuthenticated }) {
                   
                   {quickAddResults.length > 0 && (
                     <div className="border-t pt-3 max-h-96 overflow-y-auto">
-                      <p className="text-sm font-semibold text-gray-700 mb-2">Search Results:</p>
+                      <p className="text-sm font-semibold text-gray-700 mb-2">Search Results - Click to Add:</p>
                       {quickAddResults.map((book) => (
                         <div
                           key={book.id}
-                          className="flex gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer border-b last:border-b-0"
+                          className="flex gap-3 p-3 hover:bg-amber-50 rounded-lg cursor-pointer border border-transparent hover:border-[#8b4513] transition-all"
                           onClick={() => handleQuickAddBook(book)}
+                          data-testid={`quick-add-result-${book.id}`}
                         >
                           {book.thumbnail && (
-                            <img src={book.thumbnail} alt={book.title} className="w-12 h-16 object-cover rounded" />
+                            <img src={book.thumbnail} alt={book.title} className="w-12 h-16 object-cover rounded shadow" />
                           )}
                           <div className="flex-1">
-                            <h4 className="font-semibold text-sm">{book.title}</h4>
+                            <h4 className="font-semibold text-sm text-gray-800">{book.title}</h4>
                             <p className="text-xs text-gray-600">{book.authors.join(", ")}</p>
-                            <p className="text-xs text-[#8b4513] mt-1">Click to add to library</p>
+                            <p className="text-xs text-[#8b4513] font-medium mt-1">✚ Click to add to library</p>
                           </div>
                         </div>
                       ))}
