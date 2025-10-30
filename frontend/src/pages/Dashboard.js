@@ -23,6 +23,9 @@ export default function Dashboard({ setIsAuthenticated }) {
   const [showFriends, setShowFriends] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
   const [users, setUsers] = useState([]);
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [quickAddResults, setQuickAddResults] = useState([]);
+  const [searchingBooks, setSearchingBooks] = useState(false);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
