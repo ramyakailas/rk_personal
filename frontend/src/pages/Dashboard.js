@@ -258,6 +258,7 @@ export default function Dashboard({ setIsAuthenticated }) {
       {showBorrow && selectedBook && (
         <BorrowModal book={selectedBook} onClose={() => setShowBorrow(false)} onSuccess={handleBorrowUpdate} />
       )}
+      {showFriends && <FriendsModal onClose={() => setShowFriends(false)} />}
     </div>
   );
 }
