@@ -303,6 +303,9 @@ export default function Dashboard({ setIsAuthenticated }) {
                           <div className="flex-1 min-w-0">
                             <h4 className="font-semibold text-sm text-gray-800 line-clamp-2">{book.title}</h4>
                             <p className="text-xs text-gray-600 mt-1">{book.authors.join(", ")}</p>
+                            {book.categories && book.categories.length > 0 && (
+                              <p className="text-xs text-gray-500 mt-1">Category: {book.categories[0]}</p>
+                            )}
                             <p className="text-xs text-[#8b4513] font-medium mt-2">✚ Click to add</p>
                           </div>
                         </button>
