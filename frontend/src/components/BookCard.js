@@ -77,6 +77,18 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
     return statusConfig[status] || statusConfig.unread;
   };
 
+  const handleDeleteBook = async () => {
+    try {
+      await api.delete(`/books/${book.id}`);
+      toast.success("Book deleted from your library");
+      setShowDetails(false);
+      setShowDeleteConfirm(false);
+      onRefresh();
+    } catch (error) {
+      toast.error("Failed to delete book");
+    }
+  };
+
   const statusBadge = getStatusBadge();
 
   const addedByUser = users.find((u) => u.id === book.added_by);
