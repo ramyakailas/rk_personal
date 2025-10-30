@@ -156,11 +156,14 @@ export default function Dashboard({ setIsAuthenticated }) {
         <div className="glass-effect rounded-xl p-6 mb-8 fade-in">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none z-10" size={20} />
+              <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none z-20">
+                <Search className="text-gray-400" size={20} />
+              </div>
               <Input
                 data-testid="search-books-input"
                 placeholder="Search by title or author..."
-                className="input-field pl-10 relative"
+                className="w-full pl-12 pr-4 py-2 border-2 border-[#d4c5a9] rounded-lg focus:outline-none focus:border-[#8b4513] focus:ring-2 focus:ring-[#8b4513]/20 transition-all"
+                style={{ paddingLeft: '2.75rem' }}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
