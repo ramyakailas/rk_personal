@@ -174,7 +174,9 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
                 {/* Badges */}
                 <div className="flex flex-wrap gap-2 mb-4">
                   <span className="category-badge">{book.category}</span>
-                  {book.is_read && <span className="read-badge">Read</span>}
+                  <span className={`${statusBadge.className} px-3 py-1 rounded-full text-xs font-medium`}>
+                    {statusBadge.label}
+                  </span>
                   {currentBorrower && (
                     <span className="borrowed-badge">
                       Borrowed by {currentBorrower.borrowed_by_username}
