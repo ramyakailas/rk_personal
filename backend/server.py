@@ -220,6 +220,79 @@ async def accept_invite(invite_data: InviteAccept):
     token = create_access_token({"sub": user.id})
     return {"user": user, "token": token}
 
+@api_router.post("/auth/forgot-password")
+async def forgot_password(reset_request: PasswordResetRequest):
+    # Check if user exists
+    user = await db.users.find_one({"email": reset_request.email})
+    if not user:
+        # Don't reveal if email exists or not for security
+        return {"message": "If the email exists, a reset link has been generated"}
+    
+    # Create password reset token (expires in 1 hour)
+    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    reset_token = PasswordResetToken(
+        email=reset_request.email,
+        expires_at=expires_at.isoformat()
+    )
+    
+    await db.password_reset_tokens.insert_one(reset_token.model_dump())
+    
+    return {
+        "message": "Password reset link generated",
+        "token": reset_token.token,
+        "expires_at": reset_token.expires_at
+    }
+
+@api_router.get("/auth/validate-reset-token/{token}")
+async def validate_reset_token(token: str):
+    reset_token = await db.password_reset_tokens.find_one({
+        "token": token,
+        "used": False
+    }, {"_id": 0})
+    
+    if not reset_token:
+        raise HTTPException(status_code=404, detail="Invalid or expired reset token")
+    
+    # Check if expired
+    expires_at = datetime.fromisoformat(reset_token["expires_at"])
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail="Reset token has expired")
+    
+    return {"email": reset_token["email"], "valid": True}
+
+@api_router.post("/auth/reset-password")
+async def reset_password(reset_data: PasswordReset):
+    # Find and validate token
+    reset_token = await db.password_reset_tokens.find_one({
+        "token": reset_data.token,
+        "used": False
+    }, {"_id": 0})
+    
+    if not reset_token:
+        raise HTTPException(status_code=404, detail="Invalid or expired reset token")
+    
+    # Check if expired
+    expires_at = datetime.fromisoformat(reset_token["expires_at"])
+    if datetime.now(timezone.utc) > expires_at:
+        raise HTTPException(status_code=400, detail="Reset token has expired")
+    
+    # Update user password
+    result = await db.users.update_one(
+        {"email": reset_token["email"]},
+        {"$set": {"password_hash": hash_password(reset_data.new_password)}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Mark token as used
+    await db.password_reset_tokens.update_one(
+        {"token": reset_data.token},
+        {"$set": {"used": True}}
+    )
+    
+    return {"message": "Password reset successful"}
+
 # Invitation endpoints
 @api_router.post("/invites", response_model=Invitation)
 async def create_invite(invite_data: InviteCreate, current_user: User = Depends(get_current_user)):
