@@ -234,10 +234,22 @@ export default function Dashboard({ setIsAuthenticated }) {
               
               {/* Quick Add Dropdown */}
               {showQuickAdd && (
-                <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-2xl border-2 border-[#8b4513] p-4 z-50">
+                <div className="quick-add-dropdown absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-2xl border-2 border-[#8b4513] p-4 z-50" style={{ maxWidth: '100%' }}>
+                  <button
+                    onClick={() => {
+                      setShowQuickAdd(false);
+                      setQuickAddResults([]);
+                      setSearchTerm("");
+                    }}
+                    className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+                    aria-label="Close"
+                  >
+                    ✕
+                  </button>
+                  
                   <div className="mb-3">
                     <p className="text-sm text-gray-600 mb-2">
-                      No books found in your library. Search online?
+                      <strong>"{searchTerm}"</strong> not found in your library. Search online?
                     </p>
                     <Button
                       onClick={searchOnlineBooks}
@@ -245,27 +257,36 @@ export default function Dashboard({ setIsAuthenticated }) {
                       disabled={searchingBooks}
                       data-testid="search-online-button"
                     >
-                      {searchingBooks ? "Searching..." : "Search Open Library"}
+                      {searchingBooks ? "Searching..." : "🔍 Search Open Library"}
                     </Button>
                   </div>
                   
                   {quickAddResults.length > 0 && (
-                    <div className="border-t pt-3 max-h-96 overflow-y-auto">
-                      <p className="text-sm font-semibold text-gray-700 mb-2">Search Results - Click to Add:</p>
+                    <div className="border-t pt-3 max-h-80 overflow-y-auto">
+                      <p className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                        <span>Found {quickAddResults.length} books - Click to add:</span>
+                      </p>
                       {quickAddResults.map((book) => (
                         <div
                           key={book.id}
-                          className="flex gap-3 p-3 hover:bg-amber-50 rounded-lg cursor-pointer border border-transparent hover:border-[#8b4513] transition-all"
-                          onClick={() => handleQuickAddBook(book)}
+                          className="flex gap-3 p-3 mb-2 hover:bg-amber-50 rounded-lg cursor-pointer border border-gray-200 hover:border-[#8b4513] transition-all hover:shadow-md"
+                          onClick={() => {
+                            handleQuickAddBook(book);
+                            setShowQuickAdd(false);
+                          }}
                           data-testid={`quick-add-result-${book.id}`}
                         >
-                          {book.thumbnail && (
+                          {book.thumbnail ? (
                             <img src={book.thumbnail} alt={book.title} className="w-12 h-16 object-cover rounded shadow" />
+                          ) : (
+                            <div className="w-12 h-16 bg-gradient-to-br from-[#8b4513] to-[#cd853f] rounded flex items-center justify-center text-white text-xs">
+                              📚
+                            </div>
                           )}
                           <div className="flex-1">
-                            <h4 className="font-semibold text-sm text-gray-800">{book.title}</h4>
-                            <p className="text-xs text-gray-600">{book.authors.join(", ")}</p>
-                            <p className="text-xs text-[#8b4513] font-medium mt-1">✚ Click to add to library</p>
+                            <h4 className="font-semibold text-sm text-gray-800 line-clamp-2">{book.title}</h4>
+                            <p className="text-xs text-gray-600 mt-1">{book.authors.join(", ")}</p>
+                            <p className="text-xs text-[#8b4513] font-medium mt-2">✚ Click to add</p>
                           </div>
                         </div>
                       ))}
