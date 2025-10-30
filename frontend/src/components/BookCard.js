@@ -199,8 +199,10 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
                     onClick={(e) => { e.stopPropagation(); toggleReadStatus(); }}
                     className="flex-1 btn-secondary flex items-center justify-center gap-2"
                   >
-                    {book.is_read ? <CheckCircle size={18} /> : <Circle size={18} />}
-                    {book.is_read ? "Mark Unread" : "Mark as Read"}
+                    {statusBadge.label === "○ Unread" && <Circle size={18} />}
+                    {statusBadge.label === "◐ Reading" && "📖"}
+                    {statusBadge.label === "✓ Read" && <CheckCircle size={18} />}
+                    Change Status
                   </Button>
                   <Button
                     data-testid={`borrow-button-${book.id}`}
