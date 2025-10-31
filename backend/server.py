@@ -83,6 +83,7 @@ class Book(BaseModel):
     category: str
     reading_status: str = "unread"  # "unread", "reading", "read"
     is_read: bool = False  # Keep for backward compatibility
+    owned: bool = True  # New field: whether you physically own the book
     added_by: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
