@@ -94,6 +94,7 @@ class BookCreate(BaseModel):
     description: Optional[str] = None
     cover_image: Optional[str] = None
     category: str
+    owned: bool = True  # Default to owned when adding a book
 
 class BookReadStatus(BaseModel):
     reading_status: str  # "unread", "reading", "read"
