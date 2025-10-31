@@ -134,6 +134,9 @@ export default function Dashboard({ setIsAuthenticated }) {
         category = "Uncategorized"; // Default placeholder - can be changed later
       }
       
+      // Ask if they own the book
+      const ownBook = window.confirm("Do you physically own this book?\n\nClick 'OK' if you own it (can lend to friends)\nClick 'Cancel' if you've just read it (read-only tracking)");
+      
       toast.info("Adding book...");
       
       await api.post("/books", {
@@ -142,10 +145,12 @@ export default function Dashboard({ setIsAuthenticated }) {
         author: book.authors.join(", "),
         description: book.description,
         cover_image: book.thumbnail,
-        category: category
+        category: category,
+        owned: ownBook
       });
       
-      toast.success("Book added! You can set the category later by clicking the book.");
+      const ownershipMsg = ownBook ? "added to your collection" : "added to your reading history";
+      toast.success(`Book ${ownershipMsg}! You can edit details anytime.`);
       
       // Reset everything
       setSearchTerm("");
