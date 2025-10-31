@@ -177,15 +177,30 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
             </span>
           )}
           
-          {/* Reading Status Toggle */}
-          <button
-            onClick={(e) => { e.stopPropagation(); toggleReadStatus(); }}
-            className={`${statusBadge.className} px-3 py-1 rounded-full text-xs font-medium shadow-lg cursor-pointer hover:scale-110 transition-transform`}
-            data-testid={`quick-toggle-read-${book.id}`}
-            title={statusBadge.title}
-          >
-            {statusBadge.label}
-          </button>
+          {/* Reading Status Toggle - Only show badge if reading or read */}
+          {statusBadge.show && (
+            <button
+              onClick={(e) => { e.stopPropagation(); toggleReadStatus(); }}
+              className={`${statusBadge.className} px-3 py-1 rounded-full text-xs font-medium shadow-lg cursor-pointer hover:scale-110 transition-transform`}
+              data-testid={`quick-toggle-read-${book.id}`}
+              title={statusBadge.title}
+            >
+              {statusBadge.label}
+            </button>
+          )}
+          
+          {/* Click to add status for unread books */}
+          {!statusBadge.show && (
+            <button
+              onClick={(e) => { e.stopPropagation(); toggleReadStatus(); }}
+              className="bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-medium shadow-lg cursor-pointer hover:scale-110 transition-all border border-white/30"
+              data-testid={`quick-toggle-read-${book.id}`}
+              title={statusBadge.title}
+            >
+              + Add Status
+            </button>
+          )}
+          
           {currentBorrower && (
             <span className="borrowed-badge shadow-lg" data-testid={`book-borrowed-badge-${book.id}`}>
               Borrowed
