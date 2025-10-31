@@ -277,6 +277,23 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
                         You can find book covers on Google Images or Amazon
                       </p>
                     </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          id={`owned-${book.id}`}
+                          checked={editData.owned}
+                          onChange={(e) => setEditData({...editData, owned: e.target.checked})}
+                          className="w-4 h-4 text-[#8b4513] border-gray-300 rounded focus:ring-[#8b4513]"
+                        />
+                        <Label htmlFor={`owned-${book.id}`} className="cursor-pointer">
+                          I own this book physically
+                        </Label>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Uncheck for books you've read but don't own (no lending option)
+                      </p>
+                    </div>
                     <div className="flex gap-2">
                       <Button
                         onClick={(e) => { e.stopPropagation(); handleUpdateBook(); }}
