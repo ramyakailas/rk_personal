@@ -14,7 +14,8 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
   const [editData, setEditData] = useState({
     title: book.title,
     author: book.author,
-    category: book.category
+    category: book.category,
+    cover_image: book.cover_image || ""
   });
 
   useEffect(() => {
