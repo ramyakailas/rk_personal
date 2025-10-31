@@ -549,6 +549,8 @@ async def update_book(book_id: str, book_data: dict, current_user: User = Depend
         update_data["author"] = book_data["author"]
     if "cover_image" in book_data:
         update_data["cover_image"] = book_data["cover_image"]  # Allow empty string to remove cover
+    if "owned" in book_data:
+        update_data["owned"] = book_data["owned"]
     
     if not update_data:
         raise HTTPException(status_code=400, detail="No valid fields to update")
