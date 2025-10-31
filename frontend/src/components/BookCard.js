@@ -333,13 +333,15 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
                     {statusBadge.label === "✓ Read" && <CheckCircle size={18} />}
                     Change Status
                   </Button>
-                  <Button
-                    data-testid={`borrow-button-${book.id}`}
-                    onClick={(e) => { e.stopPropagation(); setShowDetails(false); onBorrowClick(book); }}
-                    className="flex-1 btn-primary"
-                  >
-                    Manage Borrowing
-                  </Button>
+                  {(book.owned !== false) && (
+                    <Button
+                      data-testid={`borrow-button-${book.id}`}
+                      onClick={(e) => { e.stopPropagation(); setShowDetails(false); onBorrowClick(book); }}
+                      className="flex-1 btn-primary"
+                    >
+                      Manage Borrowing
+                    </Button>
+                  )}
                 </div>
 
                 {/* Delete Button */}
