@@ -119,6 +119,7 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
       className="book-spine-card group cursor-pointer" 
       data-testid={`book-card-${book.id}`}
       onClick={() => setShowDetails(true)}
+      style={{ opacity: book.owned === false ? 0.7 : 1 }}
     >
       {/* Book Spine View */}
       <div className="relative h-80 w-full rounded-lg shadow-xl overflow-hidden transform transition-all duration-300 group-hover:scale-105 group-hover:shadow-2xl">
@@ -158,9 +159,20 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
           </div>
         )}
         
-        {/* Status badges and quick toggle */}
+        {/* Status badges */}
         <div className="absolute top-3 right-3 flex flex-col gap-2">
-          {/* Quick read toggle */}
+          {/* Ownership Badge */}
+          {book.owned === false ? (
+            <span className="bg-gradient-to-r from-blue-600 to-blue-500 text-white px-3 py-1 rounded-full text-xs font-medium shadow-lg" data-testid={`book-read-only-badge-${book.id}`}>
+              📖 Read Only
+            </span>
+          ) : (
+            <span className="bg-gradient-to-r from-green-600 to-green-500 text-white px-3 py-1 rounded-full text-xs font-medium shadow-lg" data-testid={`book-owned-badge-${book.id}`}>
+              ✓ Owned
+            </span>
+          )}
+          
+          {/* Reading Status Toggle */}
           <button
             onClick={(e) => { e.stopPropagation(); toggleReadStatus(); }}
             className={`${statusBadge.className} px-3 py-1 rounded-full text-xs font-medium shadow-lg cursor-pointer hover:scale-110 transition-transform`}
