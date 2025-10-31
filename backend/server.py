@@ -345,9 +345,16 @@ async def search_books(q: str, current_user: User = Depends(get_current_user)):
             
             books = []
             for doc in data.get("docs", []):
-                # Get cover image URL
+                # Get cover image URL - try multiple approaches
+                thumbnail = ""
                 cover_id = doc.get("cover_i")
-                thumbnail = f"https://covers.openlibrary.org/b/id/{cover_id}-M.jpg" if cover_id else ""
+                if cover_id:
+                    thumbnail = f"https://covers.openlibrary.org/b/id/{cover_id}-L.jpg"
+                else:
+                    # Try using ISBN if available
+                    isbn = doc.get("isbn", [])
+                    if isbn and len(isbn) > 0:
+                        thumbnail = f"https://covers.openlibrary.org/b/isbn/{isbn[0]}-L.jpg"
                 
                 books.append({
                     "id": doc.get("key", "").replace("/works/", ""),
