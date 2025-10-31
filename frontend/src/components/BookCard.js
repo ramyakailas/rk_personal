@@ -252,6 +252,18 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
                         placeholder="e.g., Fiction, Science, Biography"
                       />
                     </div>
+                    <div>
+                      <Label>Cover Image URL (optional)</Label>
+                      <Input
+                        value={editData.cover_image}
+                        onChange={(e) => setEditData({...editData, cover_image: e.target.value})}
+                        className="input-field mt-1"
+                        placeholder="https://example.com/cover.jpg"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        You can find book covers on Google Images or Amazon
+                      </p>
+                    </div>
                     <div className="flex gap-2">
                       <Button
                         onClick={(e) => { e.stopPropagation(); handleUpdateBook(); }}
@@ -260,7 +272,7 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
                         Save Changes
                       </Button>
                       <Button
-                        onClick={(e) => { e.stopPropagation(); setIsEditing(false); setEditData({title: book.title, author: book.author, category: book.category}); }}
+                        onClick={(e) => { e.stopPropagation(); setIsEditing(false); setEditData({title: book.title, author: book.author, category: book.category, cover_image: book.cover_image || ""}); }}
                         className="btn-secondary"
                       >
                         Cancel
