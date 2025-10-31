@@ -128,7 +128,21 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
               alt={book.title}
               className="h-full w-full object-cover"
               data-testid={`book-cover-${book.id}`}
+              onError={(e) => {
+                // If image fails to load, hide it and show placeholder
+                e.target.style.display = 'none';
+                e.target.nextElementSibling.style.display = 'flex';
+              }}
             />
+            {/* Fallback placeholder (hidden by default) */}
+            <div 
+              className="h-full w-full bg-gradient-to-br from-[#8b4513] to-[#cd853f] flex flex-col items-center justify-center p-4 text-white"
+              style={{ display: 'none' }}
+            >
+              <div className="text-6xl mb-3">📚</div>
+              <h3 className="font-bold text-center text-lg mb-1 line-clamp-3">{book.title}</h3>
+              <p className="text-sm text-center opacity-90">{book.author}</p>
+            </div>
             {/* Overlay with book info on hover */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
               <h3 className="text-white font-bold text-lg mb-1 line-clamp-2">{book.title}</h3>
@@ -138,7 +152,7 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-[#8b4513] to-[#cd853f] flex flex-col items-center justify-center p-4 text-white">
             <div className="text-6xl mb-3">📚</div>
-            <h3 className="font-bold text-center text-lg mb-1 line-clamp-2">{book.title}</h3>
+            <h3 className="font-bold text-center text-lg mb-1 line-clamp-3">{book.title}</h3>
             <p className="text-sm text-center opacity-90">{book.author}</p>
           </div>
         )}
