@@ -34,16 +34,16 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
 
   const toggleReadStatus = async () => {
     try {
-      // Cycle through: unread -> reading -> read -> unread
-      const currentStatus = book.reading_status || (book.is_read ? "read" : "unread");
+      // Cycle through: no status -> reading -> read -> no status
+      const currentStatus = book.reading_status || (book.is_read ? "read" : "none");
       let nextStatus;
       
-      if (currentStatus === "unread") {
+      if (currentStatus === "none" || currentStatus === "unread") {
         nextStatus = "reading";
       } else if (currentStatus === "reading") {
         nextStatus = "read";
       } else {
-        nextStatus = "unread";
+        nextStatus = "unread"; // Back to no badge shown
       }
       
       await api.patch(`/books/${book.id}/read-status`, {
@@ -51,7 +51,7 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
       });
       
       const statusMessages = {
-        unread: "Marked as unread",
+        unread: "Reading status cleared",
         reading: "Started reading! 📖",
         read: "Marked as read! ✓"
       };
@@ -66,21 +66,25 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
   const getStatusBadge = () => {
     const status = book.reading_status || (book.is_read ? "read" : "unread");
     
+    // Only show badges for "reading" and "read", not for "unread"
     const statusConfig = {
-      unread: {
-        label: "○ Unread",
-        className: "bg-gray-600 text-white",
-        title: "Mark as reading"
-      },
       reading: {
         label: "◐ Reading",
         className: "bg-gradient-to-r from-orange-500 to-yellow-500 text-white",
-        title: "Mark as read"
+        title: "Mark as read",
+        show: true
       },
       read: {
         label: "✓ Read",
         className: "bg-gradient-to-r from-green-600 to-green-500 text-white",
-        title: "Mark as unread"
+        title: "Clear reading status",
+        show: true
+      },
+      unread: {
+        label: "Start Reading",
+        className: "bg-gray-600 text-white",
+        title: "Mark as reading",
+        show: false  // Don't show badge for unread
       }
     };
     
