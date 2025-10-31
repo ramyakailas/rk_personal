@@ -15,7 +15,8 @@ export default function BookCard({ book, onRefresh, onBorrowClick, users }) {
     title: book.title,
     author: book.author,
     category: book.category,
-    cover_image: book.cover_image || ""
+    cover_image: book.cover_image || "",
+    owned: book.owned !== false  // Default to true if undefined
   });
 
   useEffect(() => {
